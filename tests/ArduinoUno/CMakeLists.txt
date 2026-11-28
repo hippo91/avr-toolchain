@@ -30,21 +30,24 @@ add_test(
   WORKING_DIRECTORY ${PLATFORM_TEST_PROJECT_BUILD_DIR}
 )
 
-configure_file(
-  ${CMAKE_CURRENT_LIST_DIR}/test_wrapper.sh.in
-  ${PLATFORM_TEST_PROJECT_BUILD_DIR}/test_wrapper.sh
-  @ONLY)
-
-add_test(
-  NAME ArduinoUnoRunTest
-  COMMAND bash "${PLATFORM_TEST_PROJECT_BUILD_DIR}/test_wrapper.sh" "--test-exe" "${PLATFORM_TEST_PROJECT_BUILD_DIR}/TestArduinoUno"
-)
-
-set_tests_properties(ArduinoUnoRunTest
-  PROPERTIES
-    PASS_REGULAR_EXPRESSION "SIMAVR: IOPORT @0x2b<-0x0\n\nSIMAVR: IOPORT @0x2b<-0x8"
-)
-
 set_tests_properties(ArduinoUnoBuildTest PROPERTIES DEPENDS ArduinoUnoConfigurationTest)
 set_tests_properties(ArduinoUnoBinaryTest PROPERTIES DEPENDS ArduinoUnoBuildTest)
-set_tests_properties(ArduinoUnoRunTest PROPERTIES DEPENDS ArduinoUnoBinaryTest)
+
+if(SIMAVR_EXECUTABLE)
+  configure_file(
+    ${CMAKE_CURRENT_LIST_DIR}/test_wrapper.sh.in
+    ${PLATFORM_TEST_PROJECT_BUILD_DIR}/test_wrapper.sh
+    @ONLY)
+
+  add_test(
+    NAME ArduinoUnoRunTest
+    COMMAND bash "${PLATFORM_TEST_PROJECT_BUILD_DIR}/test_wrapper.sh" "--test-exe" "${PLATFORM_TEST_PROJECT_BUILD_DIR}/TestArduinoUno"
+  )
+
+  set_tests_properties(ArduinoUnoRunTest
+    PROPERTIES
+      PASS_REGULAR_EXPRESSION "SIMAVR: IOPORT @0x2b<-0x0\n\nSIMAVR: IOPORT @0x2b<-0x8"
+  )
+
+  set_tests_properties(ArduinoUnoRunTest PROPERTIES DEPENDS ArduinoUnoBinaryTest)
+endif()

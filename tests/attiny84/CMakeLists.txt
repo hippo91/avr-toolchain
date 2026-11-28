@@ -30,21 +30,24 @@ add_test(
   WORKING_DIRECTORY ${PLATFORM_TEST_PROJECT_BUILD_DIR}
 )
 
-configure_file(
-  ${CMAKE_CURRENT_LIST_DIR}/test_wrapper.sh.in
-  ${PLATFORM_TEST_PROJECT_BUILD_DIR}/test_wrapper.sh
-  @ONLY)
-
-add_test(
-  NAME attiny84RunTest
-  COMMAND bash "${PLATFORM_TEST_PROJECT_BUILD_DIR}/test_wrapper.sh" "--test-exe" "${PLATFORM_TEST_PROJECT_BUILD_DIR}/Testattiny84"
-)
-
-set_tests_properties(attiny84RunTest
-  PROPERTIES
-    PASS_REGULAR_EXPRESSION "SIMAVR: IOPORT @0x38<-0x0\n\nSIMAVR: IOPORT @0x38<-0x8"
-)
-
 set_tests_properties(attiny84BuildTest PROPERTIES DEPENDS attiny84ConfigurationTest)
 set_tests_properties(attiny84BinaryTest PROPERTIES DEPENDS attiny84BuildTest)
-set_tests_properties(attiny84RunTest PROPERTIES DEPENDS attiny84BinaryTest)
+
+if(SIMAVR_EXECUTABLE)
+  configure_file(
+    ${CMAKE_CURRENT_LIST_DIR}/test_wrapper.sh.in
+    ${PLATFORM_TEST_PROJECT_BUILD_DIR}/test_wrapper.sh
+    @ONLY)
+
+  add_test(
+    NAME attiny84RunTest
+    COMMAND bash "${PLATFORM_TEST_PROJECT_BUILD_DIR}/test_wrapper.sh" "--test-exe" "${PLATFORM_TEST_PROJECT_BUILD_DIR}/Testattiny84"
+  )
+
+  set_tests_properties(attiny84RunTest
+    PROPERTIES
+      PASS_REGULAR_EXPRESSION "SIMAVR: IOPORT @0x38<-0x0\n\nSIMAVR: IOPORT @0x38<-0x8"
+  )
+
+  set_tests_properties(attiny84RunTest PROPERTIES DEPENDS attiny84BinaryTest)
+endif()

@@ -1,6 +1,6 @@
 # AVR Toolchain
 
-This project provides a CMake toolchain for cross-compiling AVR microcontroller projects. It currently includes a board profile for the Arduino Uno.
+This project provides a CMake toolchain for cross-compiling AVR microcontroller projects. It currently includes board profiles for the Arduino Uno (`ArduinoUno`) and ATtiny84 (`attiny84`).
 
 ## Requirements
 
@@ -62,7 +62,7 @@ cmake -S /path/to/MyAvrProject -B /path/to/MyAvrProject/build \
 cmake --build /path/to/MyAvrProject/build
 ```
 
-The Arduino Uno profile defaults to `MCU=atmega328p`, `F_CPU=16000000UL`, `BAUD=9600`, and the corresponding AVR processor macros. Override the cache variables at configure time when needed, for example:
+The Arduino Uno profile defaults to `MCU=atmega328p`, `F_CPU=16000000UL`, and `BAUD=9600`. The ATtiny84 profile defaults to `MCU=attiny84`, `F_CPU=20000000UL`, and `BAUD=9600`. Override the cache variables at configure time when needed, for example:
 
 ```sh
 cmake -S /path/to/MyAvrProject -B /path/to/MyAvrProject/build \
@@ -71,9 +71,9 @@ cmake -S /path/to/MyAvrProject -B /path/to/MyAvrProject/build \
    -DBAUD=115200
 ```
 
-If changing `MCU`, also ensure the processor macros (`PROC` and `PROC_ID`) match the selected device. Only `ArduinoUno` is currently supported; `avr_select_board()` reports an error for other board names.
+`avr_select_board()` accepts the case-sensitive names `ArduinoUno` and `attiny84`; it reports an error for other names. Use a separate build directory for each board selection because board settings are cached by CMake.
 
-Use a separate build directory for each board selection because board settings are cached by CMake.
+When changing `MCU` from the selected board's default, verify that the device is supported by your AVR GCC installation and that the board-specific settings are appropriate. The `MCU` setting controls the compiler and linker `-mmcu` options.
 
 ## Compiler flags and binary compatibility
 
@@ -89,7 +89,9 @@ Compile application code and source-built libraries with the same toolchain sett
 
 ## Files
 
-- `ArduinoUnoConfig.cmake`: Configuration for Arduino Uno board.
+- `AvrToolchainConfig.cmake`: CMake package entry point and board-selection helpers.
+- `ArduinoUnoConfig.cmake`: Configuration for the Arduino Uno board.
+- `attiny84Config.cmake`: Configuration for the ATtiny84 board.
 - `avr-toolchain.cmake.in`: Template for the toolchain file.
 
 ## License

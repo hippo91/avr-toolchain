@@ -6,6 +6,7 @@ This project provides a CMake toolchain for cross-compiling AVR microcontroller 
 
 - CMake 3.21 or newer.
 - AVR GCC with `avr-gcc`; `avr-g++` is only needed for projects that enable C++.
+- Optional for simulator tests: `simavr`. Simulator run tests are skipped if it is not found.
 
 The AVR GCC installation prefix is the directory containing `bin/avr-gcc` (for example, `/usr`).
 

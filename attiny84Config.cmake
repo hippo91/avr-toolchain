@@ -35,10 +35,6 @@ set(MCU
     attiny84
     CACHE STRING "Processor")
 
-set(PROC_ID
-    __AVR_ATtiny84__
-    CACHE STRING "MCU include guard")
-
 # The programmer to use, read avrdude manual for list
 set(PROG_TYPE
     arduino
@@ -47,7 +43,7 @@ set(PROG_TYPE
 # ^^^^^^^^^^^^^^^^^^^^^^^^^
 # Compiler and linker setup
 # ^^^^^^^^^^^^^^^^^^^^^^^^^
-add_compile_definitions(-DF_CPU=${F_CPU} -DBAUD=${BAUD} -DMCU="${MCU}" -D${PROC_ID})
+add_compile_definitions(-DF_CPU=${F_CPU} -DBAUD=${BAUD} -DMCU="${MCU}")
 # mmcu MUST be passed to both the compiler and linker, this handle the linker
 add_compile_options(-mmcu=${MCU})
 add_link_options(-mmcu=${MCU})

@@ -72,6 +72,8 @@ cmake -S /path/to/MyAvrProject -B /path/to/MyAvrProject/build \
 
 If changing `MCU`, also ensure the processor macros (`PROC` and `PROC_ID`) match the selected device. Only `ArduinoUno` is currently supported; `avr_select_board()` reports an error for other board names.
 
+Use a separate build directory for each board selection because board settings are cached by CMake.
+
 ## Compiler flags and binary compatibility
 
 The toolchain applies AVR-oriented compiler flags globally to the project. In particular, `-fpack-struct`, `-fshort-enums`, `-funsigned-char`, and `-funsigned-bitfields` are enabled by default to favor compact firmware and AVR-specific type conventions. These flags can change data layout or type semantics, so they are an intentional whole-build policy rather than optional per-target tweaks.

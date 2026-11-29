@@ -14,9 +14,12 @@ set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 set(CMAKE_C_STANDARD 11)
 set(CMAKE_C_STANDARD_REQUIRED ON)
 
-set(exe_name "Testattiny84")
+set(exe_name "Testattiny84Compact")
 add_executable(${exe_name})
 target_sources(${exe_name} PRIVATE blink.c)
 target_link_libraries(${exe_name} PRIVATE AvrToolchain::CompactABI)
 
+set(exe_name "Testattiny84")
+add_executable(${exe_name})
+target_sources(${exe_name} PRIVATE blink.c)
 

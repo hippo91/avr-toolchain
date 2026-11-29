@@ -24,13 +24,19 @@ add_test(
 )
 
 add_test(
+  NAME ArduinoUnoCompactBinaryTest
+  COMMAND bash "-c" "file ${PLATFORM_TEST_PROJECT_BUILD_DIR}/TestArduinoUnoCompact | grep 'Atmel AVR 8-bit'"
+  WORKING_DIRECTORY ${PLATFORM_TEST_PROJECT_BUILD_DIR}
+)
+
+add_test(
   NAME ArduinoUnoBinaryTest
   COMMAND bash "-c" "file ${PLATFORM_TEST_PROJECT_BUILD_DIR}/TestArduinoUno | grep 'Atmel AVR 8-bit'"
   WORKING_DIRECTORY ${PLATFORM_TEST_PROJECT_BUILD_DIR}
 )
 
 set_tests_properties(ArduinoUnoBuildTest PROPERTIES DEPENDS ArduinoUnoConfigurationTest)
-set_tests_properties(ArduinoUnoBinaryTest PROPERTIES DEPENDS ArduinoUnoBuildTest)
+set_tests_properties(ArduinoUnoCompactBinaryTest ArduinoUnoBinaryTest PROPERTIES DEPENDS ArduinoUnoBuildTest)
 
 if(SIMAVR_EXECUTABLE)
   configure_file(
@@ -39,14 +45,18 @@ if(SIMAVR_EXECUTABLE)
     @ONLY)
 
   add_test(
+    NAME ArduinoUnoCompactRunTest
+    COMMAND bash "${PLATFORM_TEST_PROJECT_BUILD_DIR}/test_wrapper.sh" "--test-exe" "${PLATFORM_TEST_PROJECT_BUILD_DIR}/TestArduinoUnoCompact"
+  )
+  add_test(
     NAME ArduinoUnoRunTest
     COMMAND bash "${PLATFORM_TEST_PROJECT_BUILD_DIR}/test_wrapper.sh" "--test-exe" "${PLATFORM_TEST_PROJECT_BUILD_DIR}/TestArduinoUno"
   )
 
-  set_tests_properties(ArduinoUnoRunTest
+  set_tests_properties(ArduinoUnoCompactRunTest ArduinoUnoRunTest
     PROPERTIES
       PASS_REGULAR_EXPRESSION "SIMAVR: IOPORT @0x2b<-0x0\n\nSIMAVR: IOPORT @0x2b<-0x8"
   )
-
   set_tests_properties(ArduinoUnoRunTest PROPERTIES DEPENDS ArduinoUnoBinaryTest)
+  set_tests_properties(ArduinoUnoCompactRunTest PROPERTIES DEPENDS ArduinoUnoCompactBinaryTest)
 endif()

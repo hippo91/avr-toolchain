@@ -15,7 +15,13 @@ add_test(
   COMMAND ${CMAKE_COMMAND} -DCMAKE_PREFIX_PATH=${PLATFORM_TEST_INSTALL_DIR}/lib/AvrToolchain/cmake -S ${CMAKE_CURRENT_SOURCE_DIR}/TestProject -B ${PLATFORM_TEST_PROJECT_BUILD_DIR}
 )
 
-set_tests_properties(attiny84ConfigurationTest PROPERTIES DEPENDS attiny84InstallTest)
+set_tests_properties(attiny84InstallTest PROPERTIES FIXTURES_SETUP attiny84Package)
+set_tests_properties(
+  attiny84ConfigurationTest
+  PROPERTIES
+    FIXTURES_REQUIRED attiny84Package
+    FIXTURES_SETUP attiny84Configured
+)
 
 add_test(
   NAME attiny84BuildTest
@@ -35,8 +41,20 @@ add_test(
   WORKING_DIRECTORY ${PLATFORM_TEST_PROJECT_BUILD_DIR}
 )
 
-set_tests_properties(attiny84BuildTest PROPERTIES DEPENDS attiny84ConfigurationTest)
-set_tests_properties(attiny84CompactBinaryTest attiny84BinaryTest PROPERTIES DEPENDS attiny84BuildTest)
+set_tests_properties(
+  attiny84BuildTest
+  PROPERTIES
+    FIXTURES_REQUIRED attiny84Configured
+    FIXTURES_SETUP attiny84Built
+)
+set_tests_properties(attiny84CompactBinaryTest
+  PROPERTIES
+    FIXTURES_REQUIRED attiny84Built
+)
+set_tests_properties(attiny84BinaryTest
+  PROPERTIES
+    FIXTURES_REQUIRED attiny84Built
+)
 
 if(SIMAVR_EXECUTABLE)
   configure_file(
@@ -58,6 +76,5 @@ if(SIMAVR_EXECUTABLE)
       PASS_REGULAR_EXPRESSION "SIMAVR: IOPORT @0x38<-0x0\n\nSIMAVR: IOPORT @0x38<-0x8"
   )
 
-  set_tests_properties(attiny84CompactRunTest PROPERTIES DEPENDS attiny84CompactBinaryTest)
-  set_tests_properties(attiny84RunTest PROPERTIES DEPENDS attiny84BinaryTest)
+  set_tests_properties(attiny84CompactRunTest attiny84RunTest PROPERTIES FIXTURES_REQUIRED attiny84Built)
 endif()

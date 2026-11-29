@@ -15,7 +15,13 @@ add_test(
   COMMAND ${CMAKE_COMMAND} -DCMAKE_PREFIX_PATH=${PLATFORM_TEST_INSTALL_DIR}/lib/AvrToolchain/cmake -S ${CMAKE_CURRENT_SOURCE_DIR}/TestProject -B ${PLATFORM_TEST_PROJECT_BUILD_DIR}
 )
 
-set_tests_properties(ArduinoUnoConfigurationTest PROPERTIES DEPENDS ArduinoUnoInstallTest)
+set_tests_properties(ArduinoUnoInstallTest PROPERTIES FIXTURES_SETUP ArduinoUnoPackage)
+set_tests_properties(
+  ArduinoUnoConfigurationTest
+  PROPERTIES
+    FIXTURES_REQUIRED ArduinoUnoPackage
+    FIXTURES_SETUP ArduinoUnoConfigured
+)
 
 add_test(
   NAME ArduinoUnoBuildTest
@@ -35,8 +41,20 @@ add_test(
   WORKING_DIRECTORY ${PLATFORM_TEST_PROJECT_BUILD_DIR}
 )
 
-set_tests_properties(ArduinoUnoBuildTest PROPERTIES DEPENDS ArduinoUnoConfigurationTest)
-set_tests_properties(ArduinoUnoCompactBinaryTest ArduinoUnoBinaryTest PROPERTIES DEPENDS ArduinoUnoBuildTest)
+set_tests_properties(
+  ArduinoUnoBuildTest
+  PROPERTIES
+    FIXTURES_REQUIRED ArduinoUnoConfigured
+    FIXTURES_SETUP ArduinoUnoBuilt
+)
+set_tests_properties(ArduinoUnoCompactBinaryTest
+  PROPERTIES
+    FIXTURES_REQUIRED ArduinoUnoBuilt
+)
+set_tests_properties(ArduinoUnoBinaryTest
+  PROPERTIES
+    FIXTURES_REQUIRED ArduinoUnoBuilt
+)
 
 if(SIMAVR_EXECUTABLE)
   configure_file(
@@ -57,6 +75,5 @@ if(SIMAVR_EXECUTABLE)
     PROPERTIES
       PASS_REGULAR_EXPRESSION "SIMAVR: IOPORT @0x2b<-0x0\n\nSIMAVR: IOPORT @0x2b<-0x8"
   )
-  set_tests_properties(ArduinoUnoRunTest PROPERTIES DEPENDS ArduinoUnoBinaryTest)
-  set_tests_properties(ArduinoUnoCompactRunTest PROPERTIES DEPENDS ArduinoUnoCompactBinaryTest)
+  set_tests_properties(ArduinoUnoCompactRunTest ArduinoUnoRunTest  PROPERTIES FIXTURES_REQUIRED ArduinoUnoBuilt)
 endif()

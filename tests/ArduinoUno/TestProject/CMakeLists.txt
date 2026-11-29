@@ -1,9 +1,9 @@
+cmake_minimum_required(VERSION 3.21)
+
 find_package(AvrToolchain REQUIRED)
 avr_init()
 avr_select_board(ArduinoUno)
 
-# I target a recent cmake, it shouldn't be a problem on a dev machine
-cmake_minimum_required( VERSION 3.10 )
 # Largely inspired from https://www.kuon.ch/post/2018-07-11-avr-cmake/
 # Project name
 project("Atmega328p blink test" VERSION 1.0.0 LANGUAGES C)

@@ -23,18 +23,6 @@ add_compile_options(
   -Wstrict-prototypes # Requires function prototypes in C (obsolete in C++)
                       # Doc:
                       # https://gcc.gnu.org/onlinedocs/gcc/Warning-Options.html#index-Wstrict-prototypes
-  -funsigned-char # The 'char' type is unsigned by default (useful for AVR)
-                  # Doc:
-                  # https://gcc.gnu.org/onlinedocs/gcc/C-Dialect-Options.html#index-funsigned_002dchar
-  # Specific optimizations for microcontrollers (notably AVR)
-  -funsigned-bitfields # Bit fields are unsigned by default (useful for AVR) Doc:
-                       # https://gcc.gnu.org/onlinedocs/gcc/C-Dialect-Options.html#index-funsigned_002dbitfields
-  -fpack-struct # Eliminates alignment padding in structures (reduces memory size)
-                # Doc:
-                # https://gcc.gnu.org/onlinedocs/gcc/Code-Gen-Options.html#index-fpack_002dstruct
-  -fshort-enums # Uses the smallest possible integer type for enumerations
-                # Doc:
-                # https://gcc.gnu.org/onlinedocs/gcc/Code-Gen-Options.html#index-fshort_002denums
   -ffunction-sections # Places each function in its own section (enables --gc-sections)
                       # Doc:
                       # https://gcc.gnu.org/onlinedocs/gcc/Code-Gen-Options.html#index-ffunction_002dsections

@@ -24,6 +24,19 @@ else()
   set(AvrToolchain_FOUND False)
 endif()
 
+if(AvrToolchain_FOUND AND NOT TARGET AvrToolchain::CompactABI)
+  add_library(AvrToolchainCompactABI INTERFACE)
+  target_compile_options(
+    AvrToolchainCompactABI
+    INTERFACE
+      -funsigned-char
+      -funsigned-bitfields
+      -fpack-struct
+      -fshort-enums
+  )
+  add_library(AvrToolchain::CompactABI ALIAS AvrToolchainCompactABI)
+endif()
+
 # ##############################################################################
 # avr_select_board function sets up the processor, the crystal board frequency
 # and other specific board settings by including board specifications file

@@ -17,5 +17,6 @@ set(CMAKE_C_STANDARD_REQUIRED ON)
 set(exe_name "TestArduinoUno")
 add_executable(${exe_name})
 target_sources(${exe_name} PRIVATE blink.c)
+target_link_libraries(${exe_name} PRIVATE AvrToolchain::CompactABI)
 
 

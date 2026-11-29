@@ -75,11 +75,23 @@ cmake -S /path/to/MyAvrProject -B /path/to/MyAvrProject/build \
 
 When changing `MCU` from the selected board's default, verify that the device is supported by your AVR GCC installation and that the board-specific settings are appropriate. The `MCU` setting controls the compiler and linker `-mmcu` options.
 
-## Compiler flags and binary compatibility
+## Compact ABI interface
 
-The toolchain applies AVR-oriented compiler flags globally to the project. In particular, `-fpack-struct`, `-fshort-enums`, `-funsigned-char`, and `-funsigned-bitfields` are enabled by default to favor compact firmware and AVR-specific type conventions. These flags can change data layout or type semantics, so they are an intentional whole-build policy rather than optional per-target tweaks.
+Layout-changing compiler flags are opt-in. Projects that need AVR's compact conventions can enable them by linking the `AvrToolchain::CompactABI` interface target:
 
-Compile application code and source-built libraries with the same toolchain settings. Prebuilt libraries or other objects compiled with different settings may not be binary-compatible, especially when interfaces pass or expose structures, enums, `char`, or bitfields. If a project depends on such binaries, verify compatibility before using these defaults.
+```cmake
+add_executable(myapp main.c)
+target_link_libraries(myapp PRIVATE AvrToolchain::CompactABI)
+```
+
+The interface applies these AVR-oriented compiler options to the linked target and CMake-built targets that inherit it:
+
+- `-funsigned-char`: makes plain `char` unsigned.
+- `-funsigned-bitfields`: makes bitfields unsigned by default.
+- `-fpack-struct`: removes structure alignment padding.
+- `-fshort-enums`: uses the smallest integer type that can represent each enum's values.
+
+These flags change data layout and type semantics. Source-built libraries should use the interface consistently, and prebuilt libraries or objects must have been compiled with compatible settings. The interface target does not change the ABI of prebuilt binaries.
 
 ## Troubleshooting
 

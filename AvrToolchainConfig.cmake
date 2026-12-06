@@ -27,13 +27,8 @@ endif()
 if(AvrToolchain_FOUND AND NOT TARGET AvrToolchain::CompactABI)
   add_library(AvrToolchainCompactABI INTERFACE)
   target_compile_options(
-    AvrToolchainCompactABI
-    INTERFACE
-      -funsigned-char
-      -funsigned-bitfields
-      -fpack-struct
-      -fshort-enums
-  )
+    AvrToolchainCompactABI INTERFACE -funsigned-char -funsigned-bitfields
+                                     -fpack-struct -fshort-enums)
   add_library(AvrToolchain::CompactABI ALIAS AvrToolchainCompactABI)
 endif()
 
@@ -67,18 +62,17 @@ function(avr_init)
 endfunction()
 
 # ##############################################################################
-# avr_register_strip_target function adds a post build command to strip the binary
-# of the given target
+# avr_register_strip_target function adds a post build command to strip the
+# binary of the given target
 #
 # param target : name of the target to strip
 # ##############################################################################
 function(avr_register_strip_target target)
-  find_program(AVR_STRIP_EXECUTABLE
+  find_program(
+    AVR_STRIP_EXECUTABLE
     NAMES avr-strip
     HINTS ${AVR_TOOLCHAIN_PREFIX}
-    PATH_SUFFIXES bin
-    NO_CACHE
-  )
+    PATH_SUFFIXES bin NO_CACHE)
 
   if(NOT AVR_STRIP_EXECUTABLE)
     message(FATAL_ERROR "avr-strip not found in ${AVR_TOOLCHAIN_PREFIX}")
@@ -88,8 +82,7 @@ function(avr_register_strip_target target)
     TARGET ${target}
     POST_BUILD
     COMMAND ${AVR_STRIP_EXECUTABLE} $<TARGET_FILE:${target}>
-    COMMENT "Stripping ${target} binary"
-  )
+    COMMENT "Stripping ${target} binary")
 endfunction()
 
 # ##############################################################################
@@ -99,12 +92,11 @@ endfunction()
 # param target : name of the target to print size
 # ##############################################################################
 function(avr_register_print_size_target target)
-  find_program(AVR_SIZE_EXECUTABLE
+  find_program(
+    AVR_SIZE_EXECUTABLE
     NAMES avr-size
     HINTS ${AVR_TOOLCHAIN_PREFIX}
-    PATH_SUFFIXES bin
-    NO_CACHE
-  )
+    PATH_SUFFIXES bin NO_CACHE)
 
   if(NOT AVR_SIZE_EXECUTABLE)
     message(FATAL_ERROR "avr-size not found in ${AVR_TOOLCHAIN_PREFIX}")
@@ -114,8 +106,7 @@ function(avr_register_print_size_target target)
     TARGET ${target}
     POST_BUILD
     COMMAND ${AVR_SIZE_EXECUTABLE} $<TARGET_FILE:${target}>
-    COMMENT "Calculating size of ${target} binary"
-  )
+    COMMENT "Calculating size of ${target} binary")
 endfunction()
 
 # ##############################################################################
@@ -125,12 +116,11 @@ endfunction()
 # param target : name of the target to convert
 # ##############################################################################
 function(avr_hexify_target target)
-  find_program(AVR_OBJCOPY_EXECUTABLE
+  find_program(
+    AVR_OBJCOPY_EXECUTABLE
     NAMES avr-objcopy
     HINTS ${AVR_TOOLCHAIN_PREFIX}
-    PATH_SUFFIXES bin
-    NO_CACHE
-  )
+    PATH_SUFFIXES bin NO_CACHE)
 
   if(NOT AVR_OBJCOPY_EXECUTABLE)
     message(FATAL_ERROR "avr-objcopy not found in ${AVR_TOOLCHAIN_PREFIX}")
@@ -139,9 +129,10 @@ function(avr_hexify_target target)
   add_custom_command(
     TARGET ${target}
     POST_BUILD
-    COMMAND ${AVR_OBJCOPY_EXECUTABLE} -O ihex -R .eeprom $<TARGET_FILE:${target}> $<TARGET_FILE_DIR:${target}>/$<TARGET_FILE_BASE_NAME:${target}>.hex
-    COMMENT "Converting ${target} to hex format"
-  )
+    COMMAND
+      ${AVR_OBJCOPY_EXECUTABLE} -O ihex -R .eeprom $<TARGET_FILE:${target}>
+      $<TARGET_FILE_DIR:${target}>/$<TARGET_FILE_BASE_NAME:${target}>.hex
+    COMMENT "Converting ${target} to hex format")
 
   set_target_properties(${target} PROPERTIES AVR_HEXIFIED TRUE)
 endfunction()
@@ -153,12 +144,11 @@ endfunction()
 # param target : name of the target to upload
 # ##############################################################################
 function(avr_register_upload_target target)
-find_program(AVRDUDE_EXECUTABLE
+  find_program(
+    AVRDUDE_EXECUTABLE
     NAMES avrdude
     HINTS ${AVR_TOOLCHAIN_PREFIX}
-    PATH_SUFFIXES bin
-    NO_CACHE
-)
+    PATH_SUFFIXES bin NO_CACHE)
 
 if(NOT AVRDUDE_EXECUTABLE)
   message(FATAL_ERROR "avrdude not found in ${AVR_TOOLCHAIN_PREFIX}")
@@ -170,21 +160,19 @@ endif()
 
 get_target_property(_hex_registered ${target} AVR_HEXIFIED)
 if(NOT _hex_registered)
-  message(FATAL_ERROR
-    "avr_hexify_target(${target}) must be called before avr_register_upload_target(${target})")
+    message(
+      FATAL_ERROR
+        "avr_hexify_target(${target}) must be called before avr_register_upload_target(${target})"
+    )
 endif()
 
-add_custom_target(upload-${target}
-                 COMMAND ${AVRDUDE_EXECUTABLE}
-                         -c ${PROG_TYPE}
-                         -p ${MCU}
-                         -P ${SERIAL_PORT}
-                         -U flash:w:$<TARGET_FILE_DIR:${target}>/$<TARGET_FILE_BASE_NAME:${target}>.hex
+  add_custom_target(
+    upload-${target}
+    COMMAND
+      ${AVRDUDE_EXECUTABLE} -c ${PROG_TYPE} -p ${MCU} -P ${SERIAL_PORT} -U
+      flash:w:$<TARGET_FILE_DIR:${target}>/$<TARGET_FILE_BASE_NAME:${target}>.hex
                  DEPENDS ${target}
                  COMMENT
                  "Registering upload target for $<TARGET_FILE_BASE_NAME:${target}>.hex"
-                 VERBATIM
-)
+    VERBATIM)
 endfunction()
-
-

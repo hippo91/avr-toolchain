@@ -117,3 +117,74 @@ function(avr_register_print_size_target target)
     COMMENT "Calculating size of ${target} binary"
   )
 endfunction()
+
+# ##############################################################################
+# avr_hexify_target function adds a post build command to convert the binary of
+# the given target to hex format
+#
+# param target : name of the target to convert
+# ##############################################################################
+function(avr_hexify_target target)
+  find_program(AVR_OBJCOPY_EXECUTABLE
+    NAMES avr-objcopy
+    HINTS ${AVR_TOOLCHAIN_PREFIX}
+    PATH_SUFFIXES bin
+    NO_CACHE
+  )
+
+  if(NOT AVR_OBJCOPY_EXECUTABLE)
+    message(FATAL_ERROR "avr-objcopy not found in ${AVR_TOOLCHAIN_PREFIX}")
+  endif()
+
+  add_custom_command(
+    TARGET ${target}
+    POST_BUILD
+    COMMAND ${AVR_OBJCOPY_EXECUTABLE} -O ihex -R .eeprom $<TARGET_FILE:${target}> $<TARGET_FILE_DIR:${target}>/$<TARGET_FILE_BASE_NAME:${target}>.hex
+    COMMENT "Converting ${target} to hex format"
+  )
+
+  set_target_properties(${target} PROPERTIES AVR_HEXIFIED TRUE)
+endfunction()
+
+# ##############################################################################
+# avr_register_upload_target function adds a custom target to upload the
+# firmware to the board
+#
+# param target : name of the target to upload
+# ##############################################################################
+function(avr_register_upload_target target)
+find_program(AVRDUDE_EXECUTABLE
+    NAMES avrdude
+    HINTS ${AVR_TOOLCHAIN_PREFIX}
+    PATH_SUFFIXES bin
+    NO_CACHE
+)
+
+if(NOT AVRDUDE_EXECUTABLE)
+  message(FATAL_ERROR "avrdude not found in ${AVR_TOOLCHAIN_PREFIX}")
+endif()
+
+if(NOT SERIAL_PORT)
+  message(FATAL_ERROR "SERIAL_PORT not specified")
+endif()
+
+get_target_property(_hex_registered ${target} AVR_HEXIFIED)
+if(NOT _hex_registered)
+  message(FATAL_ERROR
+    "avr_hexify_target(${target}) must be called before avr_register_upload_target(${target})")
+endif()
+
+add_custom_target(upload-${target}
+                 COMMAND ${AVRDUDE_EXECUTABLE}
+                         -c ${PROG_TYPE}
+                         -p ${MCU}
+                         -P ${SERIAL_PORT}
+                         -U flash:w:$<TARGET_FILE_DIR:${target}>/$<TARGET_FILE_BASE_NAME:${target}>.hex
+                 DEPENDS ${target}
+                 COMMENT
+                 "Registering upload target for $<TARGET_FILE_BASE_NAME:${target}>.hex"
+                 VERBATIM
+)
+endfunction()
+
+

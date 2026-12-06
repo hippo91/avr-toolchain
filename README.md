@@ -32,6 +32,8 @@ export AVR_SYSROOT=/path/to/avr/gcc
 cmake -S . -B build -DCMAKE_INSTALL_PREFIX=/usr/local
 ```
 
+`AVR_TOOLCHAIN_PATH` is an environment variable used only to locate AVR GCC while configuring this repository. In downstream projects, the package's `AVR_TOOLCHAIN_FILE` CMake variable identifies the generated toolchain file; `avr_init()` sets `CMAKE_TOOLCHAIN_FILE` from it.
+
 ## Usage
 
 The package is installed in a project-specific CMake directory. Pass that directory as `AvrToolchain_DIR` when configuring a downstream project. The path below assumes the default `lib` install directory; adjust it if `CMAKE_INSTALL_LIBDIR` was customized.

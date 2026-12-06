@@ -12,11 +12,11 @@ get_filename_component(PACKAGE_PREFIX_DIR "${CMAKE_CURRENT_LIST_DIR}/" ABSOLUTE)
 set(AVR_TOOLCHAIN_PACKAGE_PREFIX_DIR
     ${PACKAGE_PREFIX_DIR}
     CACHE PATH "Path to AvrToolchain cmake directory")
-set(AVR_TOOLCHAIN_PATH
-    ${AVR_TOOLCHAIN_PACKAGE_PREFIX_DIR}/avr-toolchain.cmake
-    CACHE PATH "Path to AvrToolchain file")
+set(AVR_TOOLCHAIN_FILE
+    "${AVR_TOOLCHAIN_PACKAGE_PREFIX_DIR}/avr-toolchain.cmake"
+    CACHE FILEPATH "Path to AvrToolchain toolchain file")
 
-if(EXISTS ${AVR_TOOLCHAIN_PATH})
+if(EXISTS "${AVR_TOOLCHAIN_FILE}")
   message(STATUS "AvrToolchain found!")
   set(AvrToolchain_FOUND True)
 else()
@@ -60,9 +60,9 @@ endfunction()
 # used is located
 # ##############################################################################
 function(avr_init)
-  message(STATUS "Toolchain set to ${AVR_TOOLCHAIN_PATH}")
+  message(STATUS "Toolchain set to ${AVR_TOOLCHAIN_FILE}")
   set(CMAKE_TOOLCHAIN_FILE
-      ${AVR_TOOLCHAIN_PATH}
+      "${AVR_TOOLCHAIN_FILE}"
       PARENT_SCOPE)
 endfunction()
 

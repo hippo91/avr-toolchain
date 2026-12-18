@@ -14,11 +14,15 @@ set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 set(CMAKE_C_STANDARD 11)
 set(CMAKE_C_STANDARD_REQUIRED ON)
 
+set(CMAKE_MODULE_PATH "${CMAKE_SOURCE_DIR}/../../../cmake" ${CMAKE_MODULE_PATH})
+find_package(SimAVR REQUIRED)
+
 set(exe_name "TestArduinoUnoCompact")
 add_executable(${exe_name})
 target_sources(${exe_name} PRIVATE blink.c)
-target_link_libraries(${exe_name} PRIVATE AvrToolchain::CompactABI)
+target_link_libraries(${exe_name} PRIVATE AvrToolchain::CompactABI SimAVR)
 
 set(exe_name "TestArduinoUno")
 add_executable(${exe_name})
 target_sources(${exe_name} PRIVATE blink.c)
+target_link_libraries(${exe_name} PRIVATE SimAVR)

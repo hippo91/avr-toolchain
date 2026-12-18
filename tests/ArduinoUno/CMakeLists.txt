@@ -56,6 +56,10 @@ set_tests_properties(ArduinoUnoBinaryTest
     FIXTURES_REQUIRED ArduinoUnoBuilt
 )
 
+set(CMAKE_MODULE_PATH "${CMAKE_SOURCE_DIR}/cmake" ${CMAKE_MODULE_PATH})
+find_package(SimAVR)
+# Simavr executable is required for the run tests
+
 if(SIMAVR_EXECUTABLE)
   configure_file(
     ${CMAKE_CURRENT_LIST_DIR}/test_wrapper.sh.in

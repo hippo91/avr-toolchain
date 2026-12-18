@@ -1,5 +1,6 @@
 #include <assert.h>
 #include <avr/io.h>
+#include <avr/sleep.h>
 #include <stdio.h>
 #include <util/delay.h>
 #include <avr/avr_mcu_section.h>
@@ -70,6 +71,7 @@ int main(void)
     _delay_ms(half_period_ms);
   }
 
+  sleep_cpu();
   return 0;
 }
 

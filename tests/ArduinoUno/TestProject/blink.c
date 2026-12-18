@@ -16,7 +16,7 @@ static_assert(BLINK_FREQ > 0, "Please select a strictly positive integer frequen
 
 AVR_MCU_VCD_FILE("my_trace_file.vcd", 1000);
 const struct avr_mmcu_vcd_trace_t _mytrace[] _MMCU_ = {
-	{ AVR_MCU_VCD_SYMBOL("OUTPUT"), .mask = (1 << 5), .what = (void*)&PORTB, },
+	{ AVR_MCU_VCD_SYMBOL("LED"), .mask = (1 << LED_PIN), .what = (void*)&PORTD, },
 };
 
 typedef struct {

@@ -2,6 +2,7 @@
 #include <avr/io.h>
 #include <stdio.h>
 #include <util/delay.h>
+#include <avr/avr_mcu_section.h>
 
 #ifndef BLINK_FREQ
 #define BLINK_FREQ 20
@@ -12,6 +13,11 @@ static_assert(BLINK_FREQ > 0, "Please select a strictly positive integer frequen
 #define LED_PIN PD3
 #endif
 
+AVR_MCU_VCD_FILE("my_trace_file.vcd", 1000);
+const struct avr_mmcu_vcd_trace_t _mytrace[] _MMCU_ = {
+	{ AVR_MCU_VCD_SYMBOL("OUTPUT"), .mask = (1 << 5), .what = (void*)&PORTB, },
+};
+
 typedef struct {
   const uint8_t register_bitmask[5];
   const uint32_t value[5];
@@ -20,10 +26,6 @@ typedef struct {
 
 uint8_t get_prescaler_register_bitmask(const prescaler_t const* prescaler) {
   return prescaler->register_bitmask[prescaler->prescale];
-}
-
-uint32_t get_prescaler_value(const prescaler_t const* prescaler) {
-  return prescaler->value[prescaler->prescale];
 }
 
 prescaler_t TCCR1B_PRESCALER = {
@@ -39,6 +41,7 @@ prescaler_t TCCR1B_PRESCALER = {
 
 int main(void)
 {
+
   // Next 2 lines configure the TCCR1 to normal mode
   TCCR1A |= (0<<WGM11|0<<WGM10);
   TCCR1B |= (0<<WGM13|0<<WGM12);
@@ -55,7 +58,7 @@ int main(void)
 
   uint16_t start, duration;
 
-  while(1)
+  for (size_t i = 0; i < 100; ++i)
   {
     // Set the PIN in HIGH state
     PORTD |= (1<<LED_PIN);

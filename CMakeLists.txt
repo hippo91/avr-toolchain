@@ -59,10 +59,12 @@ configure_file(${CMAKE_CURRENT_SOURCE_DIR}/avr-toolchain.cmake.in
 # - Validates that pointer size is 2 bytes
 # - Generates correct architecture specifications for downstream projects
 set(CMAKE_TOOLCHAIN_FILE "${CMAKE_BINARY_DIR}/avr-toolchain.cmake")
-project("avr toolchain (for Arduino and others)"
+project("avr_toolchain"
   VERSION "${AVR_TOOLCHAIN_VERSION}"
   LANGUAGES C # Only C is required for the size of pointer check, but C++ is also supported for downstream projects
 )
+
+message(STATUS "Project: ${PROJECT_NAME} version ${PROJECT_VERSION}")
 
 if("${CMAKE_SOURCE_DIR}" STREQUAL "${CMAKE_BINARY_DIR}")
   message(

@@ -21,8 +21,11 @@ set(exe_name "TestArduinoUnoCompact")
 add_executable(${exe_name})
 target_sources(${exe_name} PRIVATE blink.c)
 target_link_libraries(${exe_name} PRIVATE AvrToolchain::CompactABI SimAVR)
+# Keep simavr's VCD metadata section from being removed by --gc-sections.
+target_link_options(${exe_name} PRIVATE "LINKER:--undefined=_mytrace")
 
 set(exe_name "TestArduinoUno")
 add_executable(${exe_name})
 target_sources(${exe_name} PRIVATE blink.c)
 target_link_libraries(${exe_name} PRIVATE SimAVR)
+target_link_options(${exe_name} PRIVATE "LINKER:--undefined=_mytrace")

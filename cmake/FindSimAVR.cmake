@@ -4,7 +4,7 @@ find_program(SIMAVR_EXECUTABLE
 
 find_path(SIMAVR_INCLUDE_DIR
     NAMES sim_avr.h
-    HINTS /usr/local/include
+    HINTS /usr/local/include /usr/include
     PATH_SUFFIXES simavr
 )
 
